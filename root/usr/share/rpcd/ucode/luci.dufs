@@ -1,0 +1,34 @@
+#!/usr/bin/ucode
+
+'use strict';
+
+import { popen } from 'fs';
+
+/* dufs 二进制版本：/usr/bin/dufs --version 输出如 "dufs 0.47.0"，取最后一个字段。
+   只跑包自带的 dufs 二进制，不依赖 grep/cut 等外部命令。 */
+function dufs_version() {
+	const process = popen('/usr/bin/dufs --version 2>/dev/null');
+	if (!process)
+		return '';
+	const out = trim(process.read('all'));
+	process.close();
+	if (length(out) == 0)
+		return '';
+	const parts = split(out, ' ');
+	for (let i = length(parts) - 1; i >= 0; i--) {
+		const v = trim(parts[i]);
+		if (length(v) > 0)
+			return v;
+	}
+	return '';
+}
+
+const methods = {
+	version: {
+		call: function() {
+			return { version: dufs_version() };
+		}
+	}
+};
+
+return { 'luci.dufs': methods };

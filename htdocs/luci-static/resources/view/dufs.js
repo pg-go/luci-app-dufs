@@ -20,6 +20,15 @@ var callInitAction = rpc.declare({
 	expect: { result: false }
 });
 
+var callDufsVersion = rpc.declare({
+	object: 'luci.dufs',
+	method: 'version',
+	expect: { version: '' }
+});
+
+/* 标题旁显示的 dufs 二进制版本：load 时经 luci.dufs 取回，取不到就留空不显示 */
+var dufsVersion = '';
+
 function getMainSection() {
 	var sections = uci.sections('dufs', 'dufs');
 	return sections && sections.length ? sections[0] : {};
@@ -433,7 +442,14 @@ function renderStatus(state, cfg) {
 
 return view.extend({
 	load: function() {
-		return uci.load('dufs');
+		return Promise.all([
+			uci.load('dufs'),
+			L.resolveDefault(callDufsVersion(), null)
+		]).then(function(results) {
+			var res = results[1];
+			if (res && res.version)
+				dufsVersion = String(res.version);
+		});
 	},
 
 	handleSaveApply: function(ev, mode) {
@@ -450,7 +466,7 @@ return view.extend({
 
 		m = new form.Map(
 			'dufs',
-			_('Dufs 文件服务'),
+			dufsVersion ? _('Dufs 文件服务') + ' v' + dufsVersion : _('Dufs 文件服务'),
 			_('轻量级文件服务器。建议先配置访问控制与监听地址，再启用服务。')
 		);
 

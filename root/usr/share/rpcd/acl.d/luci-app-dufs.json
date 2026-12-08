@@ -4,6 +4,7 @@
 		"read": {
 			"uci": [ "dufs" ],
 			"ubus": {
+				"luci.dufs": [ "version" ],
 				"service": [ "list" ]
 			}
 		},
