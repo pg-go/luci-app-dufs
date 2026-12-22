@@ -23,7 +23,7 @@ var callInitAction = rpc.declare({
 var callDufsVersion = rpc.declare({
 	object: 'luci.dufs',
 	method: 'version',
-	expect: { version: '' }
+	expect: { '': {} }
 });
 
 /* 标题旁显示的 dufs 二进制版本：load 时经 luci.dufs 取回，取不到就留空不显示 */
